@@ -125,6 +125,27 @@ Per-request latency distribution: histogram `ollama_request_duration_seconds`.
 - Responses are buffered only for their tail (last 64 KiB) to find the final
   stats chunk; streaming is otherwise untouched.
 
+## Grafana dashboard
+
+A ready-made dashboard (`dashboards/ollama-monitoring.json`) covers: Ollama
+health, loaded models and memory, models available, real throughput
+(tokens/s), request rate, prompt sizes and request duration percentiles.
+
+**Import via the UI**: Grafana → Dashboards → Import → upload the JSON file
+(Grafana 11+ schema v2 format; pick your Prometheus datasource on import).
+
+**Or provision it** (auto-loading at startup):
+
+```yaml
+# grafana provisioning: dashboards.yml
+apiVersion: 1
+providers:
+  - name: ollama-proxy-exporter
+    type: file
+    options:
+      path: /etc/grafana/provisioning/dashboards
+```
+
 ## License
 
 [MIT](LICENSE)
