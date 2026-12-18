@@ -1,0 +1,14 @@
+# Example: collector + proxy in front of an existing Ollama service.
+# Point your clients (Open WebUI, aider, CI jobs...) at the PROXY_PORT.
+services:
+  ollama-proxy-exporter:
+    build: .
+    image: ollama-proxy-exporter:latest
+    restart: unless-stopped
+    environment:
+      OLLAMA_URL: http://ollama:11434
+      PROXY_PORT: "11435"
+      PROXY_TIMEOUT_MS: "600000"
+    ports:
+      - "9200:9200"
+      - "11435:11435"

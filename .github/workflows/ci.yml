@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+
+      - name: Syntax check
+        run: node --check exporter.js
+
+      # Starts a fake Ollama upstream, then checks /healthz and /metrics
+      - name: Smoke test
+        run: |
+          node -e "
+            require('http').createServer((req,res)=>{
+              if(req.url==='/api/ps') res.end(JSON.stringify({models:[{name:'smoke:1b',size_vram:1234}]}));
+              else if(req.url==='/api/version') res.end(JSON.stringify({version:'smoke'}));
+              else if(req.url==='/api/tags') res.end(JSON.stringify({models:[]}));
+              else res.end('{}');
+            }).listen(11434);
+          " &
+          sleep 1
+          OLLAMA_URL=http://127.0.0.1:11434 PORT=9200 node exporter.js &
+          sleep 2
+          curl -sf http://127.0.0.1:9200/healthz | grep -q ok
+          curl -sf http://127.0.0.1:9200/metrics | grep -q 'ollama_up 1'
+          curl -sf http://127.0.0.1:9200/metrics | grep -q 'ollama_model_loaded{model="smoke:1b"} 1'
+          echo "smoke test passed"
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t ollama-proxy-exporter:ci .
