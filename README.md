@@ -146,6 +146,28 @@ providers:
       path: /etc/grafana/provisioning/dashboards
 ```
 
+## Security & supply chain
+
+- **Zero runtime dependencies**: the exporter is a single Node file using only
+  the standard library — nothing to compromise, nothing to `npm audit`.
+- **Non-root container**, pinned base image (`node:lts-alpine` by digest).
+- **Multi-arch**: `linux/amd64` and `linux/arm64` images are built on release.
+- **Attestations**: releases on GHCR ship SBOM and build provenance. Verify
+  before deploying (e.g. with `cosign`):
+
+  ```sh
+  cosign verify \
+    --certificate-identity-regexp "^https://github.com/OWNER/ollama-proxy-exporter" \
+    --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+    ghcr.io/OWNER/ollama-proxy-exporter:latest
+  ```
+
+  And/or pin the image by digest in your compose files — Renovate proposes
+  digest bumps as pull requests.
+- **GitHub Actions**: every action is pinned by commit SHA (not mutable tags),
+  token permissions are read-only by default and widened to `packages: write`
+  only in the release job. Renovate keeps the SHAs current via pull requests.
+
 ## License
 
 [MIT](LICENSE)

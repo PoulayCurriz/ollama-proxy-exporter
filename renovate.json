@@ -1,0 +1,18 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":pinAllExceptPeerDependencies"],
+  "packageRules": [
+    {
+      "description": "Group minor/patch updates of GitHub Actions to reduce pipeline noise",
+      "matchManagers": ["github-actions"],
+      "matchUpdateTypes": ["minor", "patch"],
+      "groupName": "github-actions minor/patch"
+    },
+    {
+      "description": "Docker digest updates for the base image",
+      "matchManagers": ["dockerfile"],
+      "matchUpdateTypes": ["digest", "pin", "pinDigest"],
+      "groupName": "docker base image digest"
+    }
+  ]
+}
